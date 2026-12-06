@@ -1,0 +1,28 @@
+{
+  "seed": 31060,
+  "experiment": "E27",
+  "baseline": {
+    "intensity": "original",
+    "filter": "none",
+    "segmentation": "otsu",
+    "morphology": "none",
+    "size": 3,
+    "min_area": 0
+  },
+  "final": {
+    "intensity": "original",
+    "filter": "median",
+    "segmentation": "adaptive",
+    "morphology": "open",
+    "size": 3,
+    "min_area": 100
+  },
+  "settings": {
+    "median_kernel": 3,
+    "adaptive_radius": 20,
+    "adaptive_offset": 6,
+    "connectivity": 8,
+    "footprint": "square",
+    "foreground_rule": "pixel > threshold"
+  }
+}
