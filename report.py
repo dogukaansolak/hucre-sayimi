@@ -30,7 +30,8 @@ def tiles(entries, path, columns=3, side=270):
     for i, (title, im) in enumerate(entries):
         x, y = (i%columns)*side, (i//columns)*(side+30)
         draw.text((x+7,y+4), title, fill=BLUE, font=font)
-        board.paste(im.resize((side-10,side-10)), (x+5,y+27))
+        preview = ImageOps.contain(im, (side-10,side-10))
+        board.paste(preview, (x+(side-preview.width)//2,y+27))
     board.save(path)
 
 
@@ -52,6 +53,21 @@ def figures(archive, frames, predictions, final):
     tiles([(r["filename"], ImageOps.autocontrast(a.read_image(archive,r))) for r in dev],
           a.PRIVATE/"gelistirme-kareleri.png",5,210)
     im = a.read_image(archive,dev[0])
+    baseline_count, baseline_steps = a.process(im, a.BASE, True)
+    tiles([("Orijinal • t023.tif", ImageOps.autocontrast(im)),
+           ("Otsu ikili maskesi", baseline_steps[3]),
+           (f"8-komşuluk • {baseline_count} bileşen", baseline_steps[-1])],
+          a.PRIVATE/"baseline.png")
+    contact = next(r for r in dev if r["filename"] == "t023.tif")
+    contact_image = a.read_image(archive, contact)
+    contact_cfg = {**a.BASE, "segmentation": "fixed8", "size": 5}
+    _, separate = a.process(contact_image, contact_cfg, True)
+    _, touching = a.process(contact_image, {**contact_cfg, "morphology": "close"}, True)
+    box = (404, 418, 505, 573)
+    tiles([("Orijinal • yakın plan", ImageOps.autocontrast(contact_image.crop(box))),
+           ("Eşik 8 • ayrı bileşenler", separate[4].crop(box)),
+           ("Closing 5×5 • birleşik bölge", touching[4].crop(box))],
+          a.PRIVATE/"temas.png")
     adjusted = [a.process(im,cfg[eid],True)[1][1] for eid in ("E02","E03","E04")]
     names = ["Orijinal", "Kontrast germe (P1–P99,5)", "Histogram eşitleme"]
     tiles(list(zip(names, adjusted))+[(f"{n} • log histogram",histogram(p)) for n,p in zip(names,adjusted)],
@@ -118,7 +134,7 @@ def report(path, predictions, frames):
         c.drawString(46,799,"ÜSKÜDAR ÜNİVERSİTESİ  /  GÖRÜNTÜ İŞLEME")
         c.drawRightString(549,799,section)
         c.line(46,784,549,784)
-        c.drawRightString(549,36,f"{number} / 7")
+        c.drawRightString(549,36,f"{number} / 8")
         c.setFont("Body",19)
         c.drawString(46,749,title)
         y=718
@@ -226,6 +242,14 @@ def report(path, predictions, frames):
     p("Baseline, alan elemesi içermediği için çok sayıda küçük bileşen saydı. E27, bu parçalanmayı büyük ölçüde azalttı ancak tüm test karelerinde eksik saydı. Görsellerdeki zayıf ve bitişik bölgeler olası hata kaynaklarıdır. Bu çalışma sayımı ölçtüğü için her eksik sayımın hangi hücreye karşılık geldiği belirlenmedi. Farklı mikroskop ayarları ve yoğunluk dağılımları, yerel eşik ve sabit alan sınırının aktarılabilirliğini kısıtlayabilir.")
     p("8. Kaynakça<br/>Cell Tracking Challenge. Fluo-N2DH-GOWT1. DOI 10.5281/zenodo.15608211.<br/>Otsu, N. (1979). A Threshold Selection Method from Gray-Level Histograms. DOI 10.1109/TSMC.1979.4310076.")
     page()
+    heading(8,"Ek. Başlangıç yöntemi ve hücre teması","GÖRSEL İNCELEME")
+    p("Şekil E1. Geliştirme karesi 01/t023.tif üzerinde başlangıç yönteminin orijinal görüntüsü, Otsu maskesi ve renkli bileşen etiketleri. Orijinalin parlaklığı yalnızca gösterim için gerildi.")
+    image("baseline.png",181)
+    p("Bu karede TRA referansı 24, Otsu ve 8-komşuluk ile sayılan bileşen 972’dir. Etiket panelindeki küçük adacıklar da başlangıç sayımına dahildir. Alan filtresinin etkisi Tablo 2’de E01 ile E02 karşılaştırmasında ölçülmüştür.")
+    p("Şekil E2. Aynı geliştirme karesinde TRA kimlikleri 18 ve 26 olan iki hücrenin yakın planı. İki maskeye de aynı sabit eşik (8) uygulandı. Sağ panelde ek olarak kare yapılandırma elemanıyla 5×5 closing kullanıldı.")
+    image("temas.png",181)
+    p("Ortada iki hücre ayrı bileşenlerdir. Closing, aralarındaki dar boşluğu kapatıp tek bir bağlı bölge oluşturdu. Bu bölgede sayım ikiden bire düşer. Örnek, morfolojinin hücrelerin arasındaki ayrımı nasıl değiştirebildiğini gösterir.")
+    page()
     c.save()
 
 
@@ -238,5 +262,5 @@ if __name__ == "__main__":
     final = json.loads((a.ROOT/"final_pipeline.json").read_text())["final"]
     with zipfile.ZipFile(args.archive) as archive:
         figures(archive,selected,test_rows,final)
-    report(a.ROOT/"Hucre_Sayimi_Teknik_Rapor.pdf",test_rows,selected)
+    report(a.ROOT/"Hucre_Sayimi_Teknik_Rapor_Guncel.pdf",test_rows,selected)
 

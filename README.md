@@ -30,3 +30,7 @@
 | test_results.csv / test_metrics.csv | Kare bazında sonuçlar ve özet performans |
 
 E27, 3×3 median, 41×41 yerel ortalama + 6 eşiği, 3×3 opening ve 100 piksel minimum alan kullanır. Bileşenler 8-komşulukla sayılır. Süre, çözülmüş görüntüden sayıya kadar ölçülür. Görsel çizimi ve dosya okuma süreye dahil değildir. Donanıma bağlı olarak süreler değişebilir.
+
+## Rapor ve grafikler
+
+Test değerlendirmesi tamamlandıktan sonra `python report.py data/Fluo-N2DH-GOWT1.zip` komutu PDF raporu oluşturur. Üç test bloğunun sayım grafikleri PDF’nin test bölümünde yer alır. Ara işlem görselleri, başlangıç yöntemi etiketleri ve temas örneği `ozel_ciktilar/` klasörüne yazılır. Bunları dersin teslim sistemi üzerinden PDF içinde paylaştım.
