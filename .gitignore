@@ -1,0 +1,8 @@
+data/
+*.zip
+*.tif
+*.tiff
+*.pdf
+ozel_ciktilar/
+__pycache__/
+.ipynb_checkpoints/

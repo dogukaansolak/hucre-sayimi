@@ -1,0 +1,4 @@
+experiment,family,complexity,mae,rmse,bias,exact_accuracy,mean_ms,selected
+E28,global,3,3.2,3.521363372331802,-2.8,0.0,7.461800000010044,False
+E27,local,4,2.0,2.6076809620810595,1.2,0.2,77.22329999992326,True
+E21,morph,3,3.4,3.9749213828703582,-3.0,0.0,90.0543799999923,False
